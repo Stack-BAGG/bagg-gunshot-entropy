@@ -50,7 +50,7 @@
     ]
   },
   "env": {
-    "AWS_AIDLC_DEFAULT_SCOPE": "classic"
+    "AWS_AIDLC_DEFAULT_SCOPE": "mvp"
   },
   "hooks": {
     "PreToolUse": [
