@@ -15,6 +15,15 @@ Full design: [docs/v1-spec.md](docs/v1-spec.md). That spec is the source of trut
 - Commit only when asked. Keep commits small and focused.
 - Anything touching `public/js/crypto/`, `public/_headers`, or the CI scan needs an explicit callout in the PR description.
 
+## AI-DLC workflow
+
+This repo uses the AWS AI-DLC workflow (`awslabs/aidlc-workflows`, harness: Claude Code). Run `/aidlc` to start or resume; project state lives in `aidlc/`, runtime in `.claude/` (see `.claude/CLAUDE.md`).
+
+- **This file wins on conflict.** The governance rules, CI gates, and hard rules for code here (no direct pushes to `main`, zero-network, CSPRNG always mixed in) override anything AI-DLC suggests or generates.
+- AI-DLC work still lands on feature branches via PR. Approval gates in AI-DLC do not replace PR review.
+- `.claude/settings.json` was deliberately tightened: no `Edit(/**)`, no `WebSearch` auto-allow. Edits are auto-allowed only under `aidlc/`. Re-running `aidlc config` may overwrite these; re-check the diff before committing.
+- CI lint/scan jobs must exclude `.claude/` and `aidlc/`.
+
 ## CI quality gate (`.github/workflows/ci.yml`, every PR)
 
 All three jobs must pass:
