@@ -1,3 +1,10 @@
+# AI-DLC (AI-driven development workflow) is a local-only tool for the maintainers.
+# Its rules, workflows and artifacts must never be committed to this repo.
+.claude/
+aidlc/
+.aidlc/
+.mcp.json
+
 # BEGIN AI-DLC:gitignore
 # AI-DLC: local working files
 aidlc/active-space
