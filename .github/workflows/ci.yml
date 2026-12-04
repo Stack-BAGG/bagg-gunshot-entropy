@@ -1,0 +1,100 @@
+# CI quality gate and deploy (CLAUDE.md "CI quality gate", cicd-pipeline.md).
+#
+# The three required status checks on main are: network-scan, crypto-tests, lint-and-bundle.
+# No job may set continue-on-error, and no gate or coverage floor may be weakened to get green.
+# Every action is pinned by full commit SHA (the tag is in the trailing comment).
+#
+# ROLLBACK (AC4.4.3): 1. Roll back the Cloudflare version (dashboard, or `wrangler rollback`) to the
+# last good version. 2. Open a revert pull request so main matches what is live; it passes the same
+# three gates before merge. Never force-push main and never edit a deploy by hand.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  network-scan:
+    name: network-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: Zero-network static scan (scanner tests with negative fixtures, then public/)
+        run: npm run scan:network
+
+  crypto-tests:
+    name: crypto-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: Unit and cryptographic tests with the 80% line-coverage floor
+        run: npm run test:coverage
+
+  lint-and-bundle:
+    name: lint-and-bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: ESLint, Prettier and node --check
+        run: npm run lint
+      - name: Build the offline file (also verifies hashes, checksum and the scan)
+        run: npm run build:offline
+      - name: Keep the first build and build again
+        run: cp dist/bagg-gunshot-entropy-offline.html "$RUNNER_TEMP/first-build.html"
+      - run: npm run build:offline
+      - name: Two builds must be byte-identical
+        run: cmp "$RUNNER_TEMP/first-build.html" dist/bagg-gunshot-entropy-offline.html
+
+  deploy:
+    name: deploy
+    needs: [network-scan, crypto-tests, lint-and-bundle]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - name: Fail clearly when the Cloudflare token is not configured
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Cloudflare token not configured. The owner must create the production Environment and its CLOUDFLARE_API_TOKEN secret (external dependency D2)."
+            exit 1
+          fi
+      - name: Copy public/ and write the build marker into the copy (the repository is unchanged)
+        run: |
+          rm -rf "$RUNNER_TEMP/site"
+          cp -R public "$RUNNER_TEMP/site"
+          printf '\n<!-- build: %s -->\n' "$(git rev-parse --short HEAD)" >> "$RUNNER_TEMP/site/index.html"
+      - name: Deploy to Cloudflare Workers Static Assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy --assets "$RUNNER_TEMP/site"
+      - name: Smoke test the live site
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: node scripts/smoke.mjs "$SITE_URL" --marker "$(git rev-parse --short HEAD)"

@@ -1,0 +1,5 @@
+# Review ownership (NFR11.6). Changes to these paths need the owner's review.
+/.github/workflows/ @teamstackbagg-afk
+/public/js/crypto/ @teamstackbagg-afk
+/public/_headers @teamstackbagg-afk
+/scripts/zero-network-scan.mjs @teamstackbagg-afk

@@ -1,0 +1,8 @@
+// Mentions fetch( and https://example.invalid/docs only in a comment, as vendored files do.
+/* XMLHttpRequest WebSocket importScripts in a block comment https://example.invalid */
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const quote = /['"]/;
+const relative = () => import('./local.js');
+export function make(doc) {
+  return doc.createElementNS(SVG_NS, 'svg') && quote.test('"') && relative;
+}

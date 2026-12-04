@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="css/app.css">
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <!-- a comment may mention https://example.invalid/anything -->
+    <a href="https://github.com/Stack-BAGG/bagg-gunshot-entropy" rel="noopener noreferrer">Source</a>
+    <a href="https://github.com/Stack-BAGG/bagg-gunshot-entropy/releases" rel="noopener noreferrer">Releases</a>
+    <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>
+  </body>
+</html>
