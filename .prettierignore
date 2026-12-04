@@ -1,0 +1,13 @@
+node_modules/
+dist/
+package-lock.json
+public/vendor/
+public/js/crypto/wordlist.js
+test/fixtures/
+aidlc/
+.claude/
+docs/
+CLAUDE.md
+LICENSE
+test/fixtures/
+_headers

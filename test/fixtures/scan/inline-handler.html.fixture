@@ -1,0 +1,2 @@
+<!doctype html>
+<html lang="en"><body><button onclick="doIt()">go</button></body></html>

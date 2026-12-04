@@ -1,0 +1,352 @@
+/* BAGG gunshot entropy: hand-written CSS, no web fonts, no remote resources.
+   Contrast pairs are checked by test/contrast.test.mjs (7:1 body text, 4.5:1 for any text). */
+
+:root {
+  --bg: #111315;
+  --panel: #191c1f; /* darker than the mockup #1B1E21 so gold on panel is 7.14:1 (was 6.98) */
+  --text: #f4f1ea;
+  --accent: #c9a24d;
+  --text-dim: #b8b4aa;
+  --text-faint: #a09d94;
+  --alert: #f0806f;
+  --ok: #6fcf8a;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --radius: 2px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.site-header,
+.page,
+.site-footer {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.site-header {
+  padding-top: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--accent);
+}
+
+.wordmark {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.page {
+  padding-top: 16px;
+  padding-bottom: 24px;
+}
+
+.card {
+  margin: 0 0 16px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.card[hidden],
+[hidden] {
+  display: none;
+}
+
+.card__title {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-family: var(--font-mono);
+}
+
+.label {
+  margin: 16px 0 8px;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.path {
+  font-family: var(--font-mono);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.hint,
+.readout {
+  margin: 8px 0 12px;
+  color: var(--text-dim);
+}
+
+.readout {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: var(--text);
+}
+
+.counter {
+  letter-spacing: 0.04em;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin: 0 0 12px;
+  accent-color: var(--accent);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- buttons ------------------------------------------------------------------------------- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.actions--tight {
+  margin: 8px 0;
+}
+
+.btn {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 8px 20px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  background: transparent;
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.btn--primary {
+  color: var(--bg);
+  background: var(--accent);
+}
+
+.btn:disabled {
+  color: var(--text-dim);
+  cursor: not-allowed;
+}
+
+.btn--primary:disabled {
+  background: transparent;
+}
+
+.btn[aria-pressed='true'] {
+  color: var(--bg);
+  background: var(--accent);
+}
+
+.btn:focus-visible,
+.link:focus-visible,
+.card__title:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0 8px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ---- messages ------------------------------------------------------------------------------ */
+
+.msg-region:empty {
+  display: none;
+}
+
+.msg {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 2px solid var(--text-dim);
+  border-radius: var(--radius);
+}
+
+.msg--error {
+  border-color: var(--alert);
+}
+
+.msg__icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--alert);
+  border-radius: 50%;
+}
+
+/* ---- dice slot, shots ---------------------------------------------------------------------- */
+
+.tag-line {
+  margin: 8px 0;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  border: 2px solid var(--text);
+  border-radius: var(--radius);
+}
+
+/* ---- result card --------------------------------------------------------------------------- */
+
+.warn {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  color: var(--text);
+  border: 2px solid var(--text);
+  border-radius: var(--radius);
+}
+
+.warn__icon {
+  flex: none;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.notice {
+  margin: 0 0 8px;
+  padding: 4px 8px;
+  font-weight: 700;
+  border: 1px solid var(--text);
+  border-radius: var(--radius);
+}
+
+.seed {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 12px;
+  margin: 8px 0 16px;
+  padding: 12px;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  background: var(--bg);
+  border: 1px solid var(--text-faint);
+  border-radius: var(--radius);
+}
+
+.seed--24 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.seed__index {
+  color: var(--text-dim);
+  margin-right: 4px;
+}
+
+.is-blurred {
+  filter: blur(8px);
+  user-select: none;
+}
+
+.address {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.copied {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.copied--fail {
+  color: var(--alert);
+}
+
+/* ---- thin controls replaced by a later Unit ------------------------------------------------ */
+
+[data-thin][data-replaced] {
+  display: none;
+}
+
+/* ---- footer -------------------------------------------------------------------------------- */
+
+.site-footer {
+  padding-top: 8px;
+  padding-bottom: 32px;
+  border-top: 1px solid var(--accent);
+  color: var(--text-dim);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.footer-line {
+  margin: 4px 0;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none;
+    transition: none;
+  }
+}

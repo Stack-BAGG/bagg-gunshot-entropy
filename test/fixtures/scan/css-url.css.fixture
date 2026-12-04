@@ -1,0 +1,4 @@
+@font-face {
+  font-family: Remote;
+  src: url('https://fonts.example.invalid/remote.woff2');
+}
