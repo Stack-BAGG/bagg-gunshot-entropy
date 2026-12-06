@@ -23,7 +23,7 @@ export const SOURCE_ERROR_MESSAGES = Object.freeze({
   denied:
     'Microphone permission was denied. Use Simulate Shot or allow the microphone and try again.',
   'no-device': 'No microphone was found. Use Simulate Shot or connect one.',
-  suspended: 'The audio system was paused by the browser. Tap Enable microphone again.',
+  suspended: 'The audio system was paused by the browser. Tap the page to resume the microphone.',
   lost: 'The microphone stopped working. Use Simulate Shot or enable it again.',
 });
 
@@ -307,6 +307,13 @@ export function createController({
       const text = SOURCE_ERROR_MESSAGES[code];
       if (text === undefined) return;
       setMessage({ role: 'alert', text });
+    },
+
+    /** C2. Clears the message only when it is the one `code` produced (for example a resume). */
+    clearSourceError(code) {
+      const text = SOURCE_ERROR_MESSAGES[code];
+      if (text === undefined || message === null || message.text !== text) return;
+      setMessage(null);
     },
 
     /** C1. Stop hooks, then wipe hooks, then reset to SETUP. Every hook runs; names are collected. */

@@ -224,6 +224,46 @@ test('reportSourceError shows the fixed text; unknown codes are ignored', () => 
   assert.equal(controller.getMessage().text, SOURCE_ERROR_MESSAGES.denied);
 });
 
+test('the suspended text points at the tap-anywhere recovery, not at a hidden button', () => {
+  assert.equal(
+    SOURCE_ERROR_MESSAGES.suspended,
+    'The audio system was paused by the browser. Tap the page to resume the microphone.',
+  );
+  const controller = makeController();
+  controller.reportSourceError('suspended');
+  assert.equal(controller.getMessage().text, SOURCE_ERROR_MESSAGES.suspended);
+});
+
+test('clearSourceError clears the message only when it is the one that code produced', () => {
+  const controller = makeController();
+  let changes = 0;
+  controller.onChange(() => changes++);
+  controller.reportSourceError('suspended');
+  assert.equal(changes, 1);
+  controller.clearSourceError('denied'); // a different code: the message stays
+  assert.equal(controller.getMessage().text, SOURCE_ERROR_MESSAGES.suspended);
+  controller.clearSourceError('nonsense'); // unknown: ignored
+  assert.notEqual(controller.getMessage(), null);
+  controller.clearSourceError('suspended');
+  assert.equal(controller.getMessage(), null);
+  assert.equal(changes, 2, 'one change notification for the clear');
+  controller.clearSourceError('suspended'); // nothing to clear: no notification
+  assert.equal(changes, 2);
+});
+
+test('clearSourceError leaves a different message (a Start over failure) alone', () => {
+  const controller = makeController();
+  controller.registerWipe('bad', () => {
+    throw new Error('x');
+  });
+  controller.start();
+  controller.startOver();
+  const before = controller.getMessage();
+  assert.ok(before.text.startsWith('Something did not stop or clear'));
+  controller.clearSourceError('lost');
+  assert.deepEqual(controller.getMessage(), before);
+});
+
 test('callbacks that throw never break the ceremony', async () => {
   const controller = makeController();
   controller.onChange(() => {

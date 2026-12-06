@@ -128,7 +128,7 @@ async function main() {
   process.stdout.write(`wrote ${result.outFile}\n`);
   process.stdout.write(`wrote ${result.checksumFile}\n`);
   process.stdout.write(
-    `public/ size: ${result.sizes.publicBytes} bytes (budget 250 KB, enforced by U6)\n`,
+    `public/ size: ${result.sizes.publicBytes} bytes (budget 300 KB, enforced by U6)\n`,
   );
   process.stdout.write(
     `offline file size: ${result.sizes.offlineBytes} bytes (budget 300 KB, enforced by U6)\n`,

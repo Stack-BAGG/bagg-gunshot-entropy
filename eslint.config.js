@@ -22,6 +22,8 @@ const browserGlobals = {
   TextEncoder: 'readonly',
   HTMLElement: 'readonly',
   HTMLButtonElement: 'readonly',
+  DOMParser: 'readonly',
+  Node: 'readonly',
   Event: 'readonly',
   Error: 'readonly',
   RangeError: 'readonly',
@@ -147,6 +149,88 @@ export default [
         message: 'Views must not import crypto/, sim/ or vendor/.',
       },
     ]),
+  },
+  {
+    // The QR encoder is a pure leaf: it imports nothing at all (BR3.3, NFR3.9). A later block
+    // replaces an earlier one's value for the same rule, so the Math.random ban is repeated.
+    files: ['public/js/encoding/**/*.js'],
+    rules: {
+      ...layerPatterns([{ group: ['*'], message: 'The QR encoder imports nothing.' }]),
+      'no-restricted-properties': [
+        'error',
+        { object: 'Math', property: 'random', message: 'Math.random is banned (NFR2.2).' },
+      ],
+    },
+  },
+  {
+    // The audio edge (U3): imports only its own folder, never crypto/, the controller or a view
+    // (NFR3.15). The detector imports nothing at all. The Math.random ban and console ban are
+    // repeated because a later block replaces an earlier one's value for the same rule.
+    files: ['public/js/audio/**/*.js'],
+    languageOptions: {
+      globals: {
+        AudioContext: 'readonly',
+        MediaStream: 'readonly',
+        MediaStreamTrack: 'readonly',
+        Float32Array: 'readonly',
+      },
+    },
+    rules: {
+      'no-console': 'error',
+      ...layerPatterns([
+        {
+          regex: '^(?!\\./)',
+          message: 'audio/ may import only files in its own folder (NFR3.15).',
+        },
+      ]),
+      'no-restricted-properties': [
+        'error',
+        { object: 'Math', property: 'random', message: 'Math.random is banned (NFR2.2).' },
+      ],
+    },
+  },
+  {
+    files: ['public/js/audio/detector.js'],
+    rules: layerPatterns([{ group: ['*'], message: 'The detector imports nothing.' }]),
+  },
+  {
+    // The views that build nodes never assign markup text (NFR10.6, NFR10.7).
+    files: [
+      'public/js/ui/qr-view.js',
+      'public/js/ui/mic-view.js',
+      'public/js/ui/choices-view.js',
+      'public/js/ui/dice-view.js',
+      'public/js/ui/audit-view.js',
+      'public/js/ui/privacy-guard.js',
+    ],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        { object: 'Math', property: 'random', message: 'Math.random is banned (NFR2.2).' },
+        { property: 'innerHTML', message: 'Build nodes; never assign markup text (NFR10.6).' },
+        { property: 'outerHTML', message: 'Build nodes; never assign markup text (NFR10.6).' },
+      ],
+    },
+  },
+  {
+    // The microphone view may import only the audio edge and the slots (NFR3.15).
+    files: ['public/js/ui/mic-view.js'],
+    rules: layerPatterns([
+      {
+        regex: '^(?!\\.\\./audio/capture\\.js$|\\./slots\\.js$)',
+        message: 'mic-view.js may import only audio/capture.js and ui/slots.js.',
+      },
+    ]),
+  },
+  {
+    // The privacy guard (U4, contract C4) imports nothing at all (NFR3.20).
+    files: ['public/js/ui/privacy-guard.js'],
+    rules: layerPatterns([{ group: ['*'], message: 'privacy-guard.js imports nothing.' }]),
+  },
+  {
+    // The choices view (U5) imports nothing at all (NFR3.21).
+    files: ['public/js/ui/choices-view.js'],
+    rules: layerPatterns([{ group: ['*'], message: 'choices-view.js imports nothing.' }]),
   },
   {
     // Composition root: the only files allowed to import across layers.

@@ -9,6 +9,7 @@ import { createMessagesView } from './ui/messages-view.js';
 import { createTrayView } from './ui/tray-view.js';
 import { createResultView } from './ui/result-view.js';
 import { createFooterView } from './ui/footer-view.js';
+import { startVisibilityWatch } from './ui/privacy-guard.js';
 import { unitInits } from './units.js';
 
 const controller = createController({ getChoices: slots.getChoices });
@@ -29,13 +30,18 @@ function init() {
   createTrayView({ controller, simulate });
   createResultView({ controller });
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) controller.pause();
-    else controller.resume();
-  });
-  window.addEventListener('pagehide', () => controller.pause());
+  // Fails closed: not inside any try, so if it throws, startup stops visibly instead of the page
+  // running without pause and re-blur on hide.
+  startVisibilityWatch((hidden) => (hidden ? controller.pause() : controller.resume()));
 
-  for (const unitInit of unitInits) unitInit({ controller, slots });
+  // Each Unit is isolated: one that fails leaves its slot empty and the rest of the page working.
+  for (const unitInit of unitInits) {
+    try {
+      unitInit({ controller, slots });
+    } catch {
+      // silent by design: no message, no console, nothing stored
+    }
+  }
 }
 
 init();

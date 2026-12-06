@@ -10,7 +10,9 @@
   },
   "scripts": {
     "test": "node --test 'test/**/*.test.mjs'",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-include='public/js/**' --test-coverage-include='scripts/**' --test-coverage-exclude='public/vendor/**' 'test/**/*.test.mjs'",
+    "pretest:coverage": "mkdir -p coverage",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-include='public/js/**' --test-coverage-include='scripts/**' --test-coverage-exclude='public/vendor/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info 'test/**/*.test.mjs'",
+    "check:coverage": "node scripts/check-file-coverage.mjs",
     "lint": "eslint . && prettier --check . && npm run lint:syntax",
     "lint:syntax": "find public scripts test -type f \\( -name '*.js' -o -name '*.mjs' \\) -not -path 'test/fixtures/*' -print0 | xargs -0 -n1 node --check",
     "format:check": "prettier --check .",
