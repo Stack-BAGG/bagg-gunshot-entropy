@@ -8,7 +8,8 @@
 //   dist/bagg-gunshot-entropy-offline.html
 //   dist/bagg-gunshot-entropy-offline.html.sha256   (sha256sum format)
 // The build is deterministic: sorted inputs, no timestamps, same bytes on every run.
-// Sizes are printed only; the size limits are enforced by Unit U6 (NFR7.1, NFR7.2).
+// Size gate (NFR7.12, NFR7.13, AC4.5.3): the CLI measures raw bytes on disk, prints them and exits
+// non-zero when public/ is not strictly under PUBLIC_LIMIT or the offline file is over OFFLINE_LIMIT.
 
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -17,6 +18,10 @@ import { fileURLToPath } from 'node:url';
 import { build as esbuild } from 'esbuild';
 
 export const OUTPUT_NAME = 'bagg-gunshot-entropy-offline.html';
+/** public/ must be strictly under this many bytes (299,999 passes, 300,000 fails). */
+export const PUBLIC_LIMIT = 300000;
+/** The offline file may be at most this many bytes (307,200 passes, 307,201 fails). */
+export const OFFLINE_LIMIT = 307200;
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -51,6 +56,26 @@ function replaceOnce(html, pattern, replacement, what) {
     throw new Error(`public/index.html must contain exactly one ${what} (found ${matches.length})`);
   }
   return html.replace(pattern, () => replacement);
+}
+
+/**
+ * The size gate as a pure function.
+ * @param {{ publicBytes: number, offlineBytes: number }} sizes
+ * @returns {string[]} one message per failure, naming the file, its size and the limit; empty if ok
+ */
+export function checkSizes({ publicBytes, offlineBytes }) {
+  const failures = [];
+  if (!(publicBytes < PUBLIC_LIMIT)) {
+    failures.push(
+      `public/ is ${publicBytes} bytes; it must be under ${PUBLIC_LIMIT} bytes (limit ${PUBLIC_LIMIT})`,
+    );
+  }
+  if (!(offlineBytes <= OFFLINE_LIMIT)) {
+    failures.push(
+      `${OUTPUT_NAME} is ${offlineBytes} bytes; it must be at most ${OFFLINE_LIMIT} bytes (limit ${OFFLINE_LIMIT})`,
+    );
+  }
+  return failures;
 }
 
 function directorySize(dir) {
@@ -128,11 +153,13 @@ async function main() {
   process.stdout.write(`wrote ${result.outFile}\n`);
   process.stdout.write(`wrote ${result.checksumFile}\n`);
   process.stdout.write(
-    `public/ size: ${result.sizes.publicBytes} bytes (budget 300 KB, enforced by U6)\n`,
+    `public/ size: ${result.sizes.publicBytes} bytes (must be under ${PUBLIC_LIMIT})\n`,
   );
   process.stdout.write(
-    `offline file size: ${result.sizes.offlineBytes} bytes (budget 300 KB, enforced by U6)\n`,
+    `offline file size: ${result.sizes.offlineBytes} bytes (at most ${OFFLINE_LIMIT})\n`,
   );
+  const failures = checkSizes(result.sizes);
+  if (failures.length > 0) throw new Error(`size gate: ${failures.join('; ')}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
