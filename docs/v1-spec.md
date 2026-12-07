@@ -129,13 +129,13 @@ navigator.mediaDevices.getUserMedia({
 });
 ```
 
-- Feed an `AudioContext` → `AnalyserNode` (fftSize 2048) and a ring buffer of recent `Float32` frames (via `AudioWorklet` if CSP/browsers allow, else `AnalyserNode.getFloatTimeDomainData` each animation frame at ≥ 60 Hz, which is sufficient since the retained window is ~50 ms).
+- Feed an `AudioContext` → `MediaStreamSource` → `ScriptProcessorNode` (256-sample blocks, connected to the destination, which receives silence) and a ring buffer of the last 50 ms of `Float32` samples. `ScriptProcessorNode` was chosen over `AudioWorklet` because a worklet needs a separate module file, which would add a CSP entry on the hosted page and a second inline script in the single-file offline copy; the capture edge is one function, so it can be replaced by a worklet later.
 - After granting, verify the track's `getSettings()` actually reports DSP off; show a warning chip if the browser ignored the constraints (iOS Safari sometimes does).
 - Handle: permission denied, no device, `AudioContext` suspended (resume on user gesture), device change/disconnect. Stop tracks on reset/finish.
 
 ### 3.2 Trigger logic
 
-For each analysis frame (~5 ms hop):
+For each 1 ms sub-block of samples (whatever the callback block size):
 - `peak_dBFS = 20·log10(max|x|)`
 - `slew = (peak_dBFS_now − peak_dBFS_baseline) / Δt_ms`, where baseline is an exponential moving average of the quiet-room level (tracks ambient noise).
 - **Fire** when `peak_dBFS ≥ threshold` **and** `slew ≥ slewMin` (sharp dB/ms rise).
@@ -161,7 +161,7 @@ Defaults are starting points to be tuned against real recordings during construc
 ### 4.1 Visual system
 
 - Palette: charcoal `#111315` background, antique gold `#C9A24D` accents, bone ivory `#F4F1EA` text; supporting dim tones derived from these. Monospace readouts (system stack: `ui-monospace, "SF Mono", Menlo, Consolas, monospace`; no web fonts).
-- Banknote/tactical flavor: guilloché-style SVG border pattern and fine rules, all as local `data:`/file SVG.
+- Banknote/tactical flavor: a double gold card border and fine hairline rules drawn in CSS (no image files, so the page policy `img-src 'self'` and the offline bundle are unchanged).
 - Contrast ≥ 7:1 for primary text and dice; minimum 18 px body, dice numerals/pips ≥ 64 px. Portrait-first, readable on a phone filmed over-the-shoulder; landscape supported.
 - Respects `prefers-reduced-motion` (dice roll becomes instant-snap).
 
@@ -170,7 +170,7 @@ Defaults are starting points to be tuned against real recordings during construc
 1. **Setup:** word-count toggle `12 Words (128-bit — 12 Shots)` / `24 Words (256-bit — 24 Shots)`, mode selector, sensitivity slider, mic-enable button, live meter.
 2. **Dice tray:** on each valid shot, 5 D6 animate (CSS 3D or 2D tumble, no JS animation library) and settle on the derived values; shot counter `07 / 12`, per-shot dB peak and Δt readout, running progress bar. Ring or dot row showing each completed shot.
 3. **Result card:**
-   - Mnemonic grid (3×4 or 4×6, numbered), with **Copy** and **Blur/Reveal** toggle (blurred by default; copy uses `navigator.clipboard.writeText`, local only).
+   - Mnemonic grid (numbered; 3×4 for 12 words; for 24 words two columns below 600 px and four columns of six rows from 600 px), with **Copy** and **Blur/Reveal** toggle (blurred by default; copy uses `navigator.clipboard.writeText`, local only).
    - First receive address `m/84'/0'/0'/0/0` → `bc1q...`, with Copy.
    - Inline **SVG QR** of `bitcoin:bc1q...` (generated locally by `encoding/qr.js`, error-correction level M, crisp-edges rendering, quiet zone of 4 modules).
    - Pool/audit panel (collapsible): shot count, SIMULATED flags, and the audit hash `SHA256("bagg-gunshot-entropy/v1/audit" || H_N)` (a different label from the one that produces the seed entropy, so the shown value cannot be used to compute the entropy) for the README's verification walkthrough. Never shows seed bytes.

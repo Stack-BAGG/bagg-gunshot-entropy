@@ -35,6 +35,27 @@ test('there are first-party sources to check', () => {
   assert.ok(files.length > 0);
 });
 
+// The clipboard is allowed only where a person presses Copy (result-view.js, U1). The U4 files
+// never touch it (NFR3.16).
+const NO_CLIPBOARD = [
+  'ui/dice-view.js',
+  'ui/audit-view.js',
+  'ui/privacy-guard.js',
+  'ui/choices-view.js',
+];
+
+test('the U4 files and the U5 choices view never use the clipboard', () => {
+  const checked = files.filter(([name]) => NO_CLIPBOARD.includes(name.replaceAll('\\', '/')));
+  assert.equal(checked.length, NO_CLIPBOARD.length, 'every listed file was found');
+  const offenders = checked.filter(([, text]) => /\bclipboard\b/i.test(text)).map(([name]) => name);
+  assert.deepEqual(offenders, []);
+});
+
+test('the clipboard appears only in result-view.js across the whole page code', () => {
+  const users = files.filter(([, text]) => /\bclipboard\b/i.test(text)).map(([name]) => name);
+  assert.deepEqual(users, ['ui/result-view.js']);
+});
+
 for (const [label, pattern] of FORBIDDEN) {
   test(`no file under public/js/ uses ${label}`, () => {
     const offenders = files.filter(([, text]) => pattern.test(text)).map(([name]) => name);

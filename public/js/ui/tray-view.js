@@ -1,5 +1,6 @@
 // TrayView: shot counter, progress, peak and interval readout, SIMULATED tag, Simulate shot and
-// Start over (US2.3, US2.6, FR6.2, AC2.3.5). The dice themselves are U2's, in the `tray.dice` slot.
+// Start over, and the dot row (US2.3, US2.6, FR6.2, AC2.3.1, AC2.3.5). The dice themselves are
+// drawn by dice-view.js (U4) in the `tray.dice` slot.
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -14,6 +15,7 @@ export function createTrayView({ controller, doc = globalThis.document, simulate
   const announce = doc.getElementById('shot-announce');
   const readout = doc.getElementById('shot-readout');
   const tag = doc.getElementById('shot-tag');
+  const dots = doc.getElementById('shot-dots'); // aria-hidden: the counter carries the meaning
   const simulateButton = doc.getElementById('simulate-tray-button');
   const startOver = doc.getElementById('start-over-tray-button');
   let previous = controller.getState();
@@ -21,6 +23,21 @@ export function createTrayView({ controller, doc = globalThis.document, simulate
 
   simulateButton.addEventListener('click', () => simulate());
   startOver.addEventListener('click', () => controller.startOver());
+
+  /** One dot per required shot: filled disc when finished, open ring when pending. */
+  function renderDots(finished, required) {
+    if (dots.children.length !== required) {
+      dots.replaceChildren(
+        ...Array.from({ length: required }, () => {
+          const dot = doc.createElement('span');
+          dot.className = 'dot';
+          return dot;
+        }),
+      );
+    }
+    dots.classList.toggle('dots--24', required === 24); // two rows of twelve (FR1.1)
+    Array.from(dots.children).forEach((dot, i) => dot.classList.toggle('dot--done', i < finished));
+  }
 
   function render() {
     const state = controller.getState();
@@ -30,6 +47,7 @@ export function createTrayView({ controller, doc = globalThis.document, simulate
     counter.textContent = `Shot ${pad(finished)} / ${pad(required)}`;
     bar.max = required;
     bar.value = finished;
+    renderDots(finished, required);
     simulateButton.disabled = state === 'PAUSED' || accepted >= required;
 
     const shots = controller.getShots();

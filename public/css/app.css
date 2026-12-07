@@ -69,6 +69,10 @@ body {
   padding: 16px;
   background: var(--panel);
   border: 1px solid var(--accent);
+  /* banknote double border (U5): a panel-coloured gap, then a second thin gold line, no image */
+  box-shadow:
+    inset 0 0 0 3px var(--panel),
+    inset 0 0 0 4px var(--accent);
   border-radius: var(--radius);
 }
 
@@ -79,6 +83,9 @@ body {
 
 .card__title {
   margin: 0 0 12px;
+  /* hairline rule under the title; the padding keeps the focus ring clear of it */
+  padding-bottom: 4px;
+  background: linear-gradient(var(--accent), var(--accent)) bottom / 100% 1px no-repeat;
   font-size: 22px;
   font-family: var(--font-mono);
 }
@@ -246,6 +253,110 @@ body {
   border-radius: var(--radius);
 }
 
+/* ---- dice and dot row (U4): shapes differ (fill versus ring), so no colour is needed -------- */
+
+.dice {
+  display: flex;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+
+.die {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 88px;
+  font-family: var(--font-mono);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
+  background: var(--bg);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+/* Tumble (U5): transform only, so no value, colour or layout changes; ends on the resting pose. */
+@keyframes die-tumble {
+  0% {
+    transform: translateY(-12px) rotate(-30deg);
+  }
+  60% {
+    transform: translateY(2px) rotate(8deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.die--roll {
+  animation: die-tumble 600ms ease-out both;
+}
+
+.die--1 {
+  animation-delay: 0ms;
+}
+
+.die--2 {
+  animation-delay: 40ms;
+}
+
+.die--3 {
+  animation-delay: 80ms;
+}
+
+.die--4 {
+  animation-delay: 120ms;
+}
+
+.die--5 {
+  animation-delay: 160ms;
+}
+
+.dice-caption {
+  margin: 4px 0 12px;
+  font-size: 18px;
+  color: var(--text-dim);
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.dot {
+  width: 16px;
+  height: 16px;
+  background: transparent;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+}
+
+.dot--done {
+  background: var(--accent);
+}
+
+/* 24 shots (U5): a 12-column grid, so the dots always make two even rows. */
+.dots--24 {
+  display: grid;
+  grid-template-columns: repeat(12, 12px);
+  gap: 4px;
+}
+
+.dots--24 .dot {
+  width: 12px;
+  height: 12px;
+}
+
+/* The pause notice is the only status message: a dashed border sets it apart from errors. */
+.msg[role='status'] {
+  border-style: dashed;
+}
+
 /* ---- result card --------------------------------------------------------------------------- */
 
 .warn {
@@ -286,8 +397,19 @@ body {
   border-radius: var(--radius);
 }
 
+/* 24 words (U5): two columns of twelve on a phone, four of six from 600 px. A cell is a two-digit
+   index plus the longest word, about 110 px at 18 px; a 320 px grid is about 236 px wide. */
 .seed--24 {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 8px;
+  padding: 8px;
+  font-size: 18px;
+}
+
+@media (min-width: 600px) {
+  .seed--24 {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 
 .seed__index {
@@ -314,6 +436,209 @@ body {
 
 .copied--fail {
   color: var(--alert);
+}
+
+/* ---- audit panel (U4): a native details element, closed until opened --------------------- */
+
+.audit {
+  margin: 16px 0;
+  border: 1px solid var(--text-faint);
+  border-radius: var(--radius);
+}
+
+.audit__summary {
+  padding: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.audit__summary:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.audit__body {
+  padding: 0 12px 12px;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--text);
+}
+
+.audit__note {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+
+.audit__line,
+.audit__digest {
+  margin: 8px 0;
+}
+
+.audit__list {
+  margin: 8px 0;
+  padding-left: 24px;
+}
+
+.audit__digest {
+  overflow-wrap: anywhere;
+}
+
+/* ---- QR tile (U2): an ivory tile so the code has a light quiet zone on the dark card --------- */
+
+.qr-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 16px 0;
+  padding: 16px;
+  background: #f4f1ea;
+  border-radius: var(--radius);
+}
+
+.qr-tile svg {
+  display: block;
+  width: 280px;
+  max-width: 100%;
+  min-width: 240px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+/* On the very narrowest screens the code shrinks to fit the tile instead of overhanging it. */
+@media (max-width: 340px) {
+  .qr-tile svg {
+    min-width: 0;
+  }
+}
+
+.qr-caption {
+  margin: 0;
+  color: #111315;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  text-align: center;
+}
+
+/* ---- microphone (U3): canvases are sized here, drawn from the custom properties above -------- */
+
+.mic {
+  margin: 0 0 16px;
+}
+
+.mic-status {
+  margin: 8px 0;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: var(--text);
+}
+
+.mic-status:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.mic-chip {
+  display: flex;
+  gap: 12px;
+  margin: 8px 0;
+  padding: 8px 12px;
+  color: var(--text);
+  border: 2px solid var(--alert);
+  border-radius: var(--radius);
+}
+
+.mic-chip__icon {
+  flex: none;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mic-canvas {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  background: var(--bg);
+  border: 1px solid var(--text-faint);
+}
+
+.mic-canvas--wave {
+  height: 96px;
+}
+
+.mic-canvas--meter {
+  height: 40px;
+}
+
+.mic-readout {
+  margin: 4px 0;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--text);
+}
+
+.mic-heard {
+  min-height: 1.5em;
+  margin: 4px 0;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.mic-slider {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  accent-color: var(--accent);
+}
+
+.mic-slider:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* ---- setup choices (U5): native radios in fieldsets, 44 px rows, selected label bold -------- */
+
+.choices {
+  min-width: 0;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+
+.choices .label {
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.choices__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 18px;
+}
+
+.choices__option input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.choices__option input:checked + span {
+  font-weight: 700;
+}
+
+.choices__option input:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
 }
 
 /* ---- thin controls replaced by a later Unit ------------------------------------------------ */
@@ -348,5 +673,10 @@ body {
   * {
     animation: none;
     transition: none;
+  }
+
+  /* The universal rule above has specificity 0 and loses to the class, so the roll is named. */
+  .die--roll {
+    animation: none;
   }
 }

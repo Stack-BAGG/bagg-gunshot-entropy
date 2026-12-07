@@ -41,6 +41,8 @@ jobs:
       - run: npm ci
       - name: Unit and cryptographic tests with the 80% line-coverage floor
         run: npm run test:coverage
+      - name: Per-file coverage floors
+        run: npm run check:coverage
 
   lint-and-bundle:
     name: lint-and-bundle
