@@ -160,3 +160,97 @@ test('the command line exits 0 on success and 1 on failure or a missing URL', as
     await site.close();
   }
 });
+
+// ---- the footer checksum (SD-D5, NFR11.15) --------------------------------------------------------
+
+const SUM = 'ab12'.repeat(16);
+
+function withFooter(inner, { marker = 'abc1234' } = {}) {
+  return (response) => {
+    response.writeHead(200, {
+      'Content-Type': 'text/html',
+      'content-security-policy': real.get('content-security-policy'),
+      'Permissions-Policy': real.get('permissions-policy'),
+    });
+    response.end(
+      `<p>Offline build sha256: <span id="release-checksum" data-testid="release-checksum">${inner}</span></p>\n<!-- build: ${marker} -->\n`,
+    );
+  };
+}
+
+test('--checksum: a footer equal to the expected value passes, with the marker still checked', async () => {
+  const site = await serve((_, response) => withFooter(SUM)(response));
+  try {
+    const ok = await smoke(site.url, { marker: 'abc1234', checksum: SUM, tries: 1, ...fast });
+    assert.deepEqual(ok, { ok: true, attempts: 1, problems: [] });
+    const wrongMarker = await smoke(site.url, {
+      marker: 'zzz9999',
+      checksum: SUM,
+      tries: 1,
+      ...fast,
+    });
+    assert.deepEqual(wrongMarker.problems, ['the build marker is not in the page']);
+  } finally {
+    await site.close();
+  }
+});
+
+test('--checksum: a footer that is not 64 lowercase hex fails, even if it equals the argument', async () => {
+  for (const inner of ['not set', SUM.toUpperCase(), SUM.slice(1), '']) {
+    const site = await serve((_, response) => withFooter(inner)(response));
+    try {
+      const result = await smoke(site.url, { checksum: inner, tries: 1, ...fast });
+      assert.equal(result.ok, false, inner);
+    } finally {
+      await site.close();
+    }
+  }
+  const site = await serve((_, response) => withFooter('not set')(response));
+  try {
+    const result = await smoke(site.url, { checksum: SUM, tries: 1, ...fast });
+    assert.deepEqual(result.problems, ['the footer checksum is not 64 lowercase hex characters']);
+  } finally {
+    await site.close();
+  }
+});
+
+test('--checksum: valid hex that differs from the expected value fails', async () => {
+  const site = await serve((_, response) => withFooter('cd34'.repeat(16))(response));
+  try {
+    const result = await smoke(site.url, { checksum: SUM, tries: 1, ...fast });
+    assert.deepEqual(result.problems, ['the footer checksum differs from the expected checksum']);
+  } finally {
+    await site.close();
+  }
+});
+
+test('--checksum: a page with no footer element fails, and a bad expected value is refused', async () => {
+  const site = await serve((_, response) => good(response));
+  try {
+    const none = await smoke(site.url, { marker: 'abc1234', checksum: SUM, tries: 1, ...fast });
+    assert.deepEqual(none.problems, ['the #release-checksum element is not in the page']);
+    const bad = await smoke(site.url, { marker: 'abc1234', checksum: 'xyz', tries: 1, ...fast });
+    assert.deepEqual(bad.problems, ['the expected checksum is not 64 lowercase hex characters']);
+  } finally {
+    await site.close();
+  }
+});
+
+test('the command line takes --checksum, and an empty or missing value fails instead of skipping', async () => {
+  const site = await serve((_, response) => withFooter(SUM)(response));
+  try {
+    const args = ['--marker', 'abc1234', '--tries', '1', '--delay-ms', '1'];
+    const ok = await run([site.url, ...args, '--checksum', SUM]);
+    assert.equal(ok.status, 0, ok.stderr);
+    const other = await run([site.url, ...args, '--checksum', 'cd34'.repeat(16)]);
+    assert.equal(other.status, 1);
+    assert.match(other.stderr, /differs from the expected checksum/);
+    const empty = await run([site.url, ...args, '--checksum', '']);
+    assert.equal(empty.status, 1);
+    assert.match(empty.stderr, /expected checksum is not 64 lowercase hex/);
+    const missing = await run([site.url, ...args, '--checksum']);
+    assert.equal(missing.status, 1);
+  } finally {
+    await site.close();
+  }
+});

@@ -20,6 +20,9 @@ export const FLOORS = Object.freeze({
   'public/js/ui/audit-view.js': 90,
   'public/js/ui/privacy-guard.js': 90,
   'public/js/ui/choices-view.js': 90,
+  'scripts/stamp-footer.mjs': 90,
+  'scripts/check-tag.mjs': 90,
+  'scripts/make-zip.mjs': 90,
 });
 
 /**

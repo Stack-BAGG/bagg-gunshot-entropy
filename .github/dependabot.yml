@@ -1,0 +1,12 @@
+# Keeps the SHA-pinned GitHub Actions current (NFR11). Each update arrives as a
+# pull request that changes the pinned commit and its version comment and must
+# pass the three required checks. npm dev dependencies are not updated here:
+# they are never shipped and package-lock.json pins them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: 'chore(ci)'
