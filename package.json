@@ -1,0 +1,27 @@
+{
+  "name": "bagg-gunshot-entropy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zero-network gunshot entropy dice roller that generates BIP-39 seed phrases and BIP-84 addresses.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.8"
+  },
+  "scripts": {
+    "test": "node --test 'test/**/*.test.mjs'",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-include='public/js/**' --test-coverage-include='scripts/**' --test-coverage-exclude='public/vendor/**' 'test/**/*.test.mjs'",
+    "lint": "eslint . && prettier --check . && npm run lint:syntax",
+    "lint:syntax": "find public scripts test -type f \\( -name '*.js' -o -name '*.mjs' \\) -not -path 'test/fixtures/*' -print0 | xargs -0 -n1 node --check",
+    "format:check": "prettier --check .",
+    "scan:network": "node --test test/scripts/zero-network-scan.test.mjs && node scripts/zero-network-scan.mjs public",
+    "build:offline": "node scripts/build-offline.mjs && node scripts/verify-offline.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "eslint": "10.16.0",
+    "jsdom": "31.0.1",
+    "prettier": "3.10.2",
+    "wrangler": "4.171.0"
+  }
+}

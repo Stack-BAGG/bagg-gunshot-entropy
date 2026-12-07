@@ -1,0 +1,4 @@
+export function leak() {
+  const request = new XMLHttpRequest();
+  return request;
+}

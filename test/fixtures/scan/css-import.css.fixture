@@ -1,0 +1,4 @@
+@import 'https://fonts.example.invalid/css?family=Mono';
+body {
+  margin: 0;
+}

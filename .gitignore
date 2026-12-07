@@ -34,3 +34,8 @@ aidlc/diagnostics/
 .aidlc/base-source-listing.tsv
 .claude/settings.local.json
 # END AI-DLC:gitignore
+
+# Node tooling and build output
+node_modules/
+dist/
+.wrangler/

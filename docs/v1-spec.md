@@ -46,8 +46,8 @@ wrangler.jsonc
 
 ```
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
-  Permissions-Policy: microphone=(self), camera=(), geolocation=()
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+  Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=()
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Cross-Origin-Opener-Policy: same-origin
@@ -86,17 +86,17 @@ Web Crypto covers SHA-256, HMAC-SHA512, PBKDF2-SHA512. It does **not** cover sec
 ### 2.1 Inputs per valid shot
 
 1. **Acoustic transient buffer** — raw `Float32` PCM across the transient window: from 10 ms pre-trigger (ring buffer) to 40 ms post-trigger at the context sample rate. Serialized as little-endian IEEE-754 bytes.
-2. **Arrival timing** — `t = performance.now()` (as float64 bytes) and `Δt = t − t_prev` (float64; `0` on first shot). Also `audioContext.currentTime` (float64) for a second clock domain.
+2. **Arrival timing** — `t = performance.now()`, `contextTime = audioContext.currentTime` (a second clock domain; `0` for a simulated shot) and `Δt = t − t_prev` (`0` on the first shot). Serialized as three little-endian float64 values in this fixed order: `t`, `contextTime`, `Δt` (24 bytes).
 3. **Hardware CSPRNG** — `crypto.getRandomValues(new Uint8Array(32))`, fresh per shot.
 
 ### 2.2 Pool update
 
 ```
 H_0 = SHA256( "bagg-gunshot-entropy/v1" || crypto.getRandomValues(32 bytes) )
-H_n = SHA256( H_{n-1} || LE32(len(pcm)) || pcmBytes || timestampBytes || csprngBytes )
+H_n = SHA256( H_{n-1} || LE32(pcmByteLength) || pcmBytes || t || contextTime || Δt || csprngBytes )
 ```
 
-- Length-prefixing the variable-width PCM field prevents ambiguous concatenation.
+- The length prefix counts the audio **bytes** (4 per sample), not the samples. Length-prefixing the variable-width PCM field prevents ambiguous concatenation.
 - Computed with `crypto.subtle.digest('SHA-256', …)`.
 - Pool is held in memory only, never persisted.
 
@@ -106,6 +106,7 @@ After the required number of shots `N` (12 or 24):
 
 ```
 final = SHA256( "bagg-gunshot-entropy/v1/final" || H_N )
+audit = SHA256( "bagg-gunshot-entropy/v1/audit" || H_N )   (shown as lower-case hex)
 entropy = final[0 : 16]   for 12 words (128 bit)
         = final[0 : 32]   for 24 words (256 bit)
 ```
@@ -172,7 +173,7 @@ Defaults are starting points to be tuned against real recordings during construc
    - Mnemonic grid (3×4 or 4×6, numbered), with **Copy** and **Blur/Reveal** toggle (blurred by default; copy uses `navigator.clipboard.writeText`, local only).
    - First receive address `m/84'/0'/0'/0/0` → `bc1q...`, with Copy.
    - Inline **SVG QR** of `bitcoin:bc1q...` (generated locally by `encoding/qr.js`, error-correction level M, crisp-edges rendering, quiet zone of 4 modules).
-   - Pool/audit panel (collapsible): shot count, SIMULATED flags, and the SHA-256 of the final pool for the README's verification walkthrough. Never shows seed bytes.
+   - Pool/audit panel (collapsible): shot count, SIMULATED flags, and the audit hash `SHA256("bagg-gunshot-entropy/v1/audit" || H_N)` (a different label from the one that produces the seed entropy, so the shown value cannot be used to compute the entropy) for the README's verification walkthrough. Never shows seed bytes.
    - **Persistent warning banner (always visible on the result card):**
      > Public camera/bounty demo warning: Any seed phrase shown on video or generated on an online device is compromised—never store personal savings on a filmed seed.
    - "Start over" button: wipes pool, mnemonic, DOM nodes, and stops mic tracks.

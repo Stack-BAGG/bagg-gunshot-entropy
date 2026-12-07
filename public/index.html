@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BAGG gunshot entropy</title>
+    <link rel="stylesheet" href="css/app.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <h1 class="wordmark">BAGG</h1>
+    </header>
+
+    <noscript>
+      <p class="msg msg--error" data-testid="noscript-message">
+        <span class="msg__icon" aria-hidden="true">!</span>
+        This page needs JavaScript to make a seed phrase. Nothing is sent anywhere.
+      </p>
+    </noscript>
+
+    <main class="page">
+      <div
+        id="messages"
+        class="msg-region"
+        data-testid="message-region"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <section id="setup" class="card" aria-labelledby="setup-heading" data-testid="setup-section">
+        <h2 id="setup-heading" class="card__title">Set up</h2>
+        <div data-slot="setup.options"></div>
+        <div data-slot="setup.mic"></div>
+        <p class="hint" data-testid="setup-hint">
+          Start a ceremony, then fire 12 shots. No microphone is needed: Simulate Shot runs the same
+          steps.
+        </p>
+        <div class="actions" data-thin="setup-actions" data-thin-slot="setup.options">
+          <button
+            type="button"
+            class="btn btn--primary"
+            data-testid="start-button"
+            id="start-button"
+          >
+            Start
+          </button>
+          <button
+            type="button"
+            class="btn"
+            data-testid="simulate-setup-button"
+            id="simulate-setup-button"
+          >
+            Simulate shot
+          </button>
+        </div>
+      </section>
+
+      <section
+        id="tray"
+        class="card"
+        aria-labelledby="tray-heading"
+        data-testid="tray-section"
+        hidden
+      >
+        <div data-thin="shot-counter" data-thin-slot="tray.layout">
+          <h2
+            id="tray-heading"
+            class="card__title counter"
+            tabindex="-1"
+            data-testid="shot-counter"
+          >
+            Shot 00 / 12
+          </h2>
+          <progress
+            class="bar"
+            id="shot-progress"
+            max="12"
+            value="0"
+            data-testid="shot-progress"
+          ></progress>
+          <p
+            class="sr-only"
+            id="shot-announce"
+            role="status"
+            aria-live="polite"
+            data-testid="shot-announce"
+          ></p>
+        </div>
+        <div data-slot="tray.layout"></div>
+        <div data-slot="tray.dice" data-testid="dice-slot"></div>
+        <div data-slot="tray.extras"></div>
+        <p class="readout" data-testid="shot-readout" id="shot-readout">
+          Fire a shot or tap Simulate shot.
+        </p>
+        <p class="tag-line" id="shot-tag" data-testid="shot-simulated-tag" hidden>
+          <span class="tag">SIMULATED</span>
+        </p>
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn--primary"
+            data-testid="simulate-tray-button"
+            id="simulate-tray-button"
+          >
+            Simulate shot
+          </button>
+          <button
+            type="button"
+            class="btn"
+            data-testid="start-over-tray-button"
+            id="start-over-tray-button"
+          >
+            Start over
+          </button>
+        </div>
+      </section>
+
+      <section
+        id="deriving"
+        class="card"
+        aria-labelledby="deriving-heading"
+        data-testid="deriving-section"
+        hidden
+      >
+        <h2 id="deriving-heading" class="card__title" tabindex="-1">Building your seed phrase</h2>
+        <p role="status" data-testid="deriving-status">Working. This takes a moment.</p>
+      </section>
+
+      <section
+        id="result"
+        class="card"
+        aria-labelledby="result-heading"
+        data-testid="result-section"
+        hidden
+      >
+        <h2 id="result-heading" class="card__title" tabindex="-1" data-testid="result-heading">
+          Your result
+        </h2>
+        <p class="warn" id="warning-banner" role="note" data-testid="warning-banner">
+          <span class="warn__icon" aria-hidden="true">&#9888;</span>
+          <strong
+            >Public camera/bounty demo warning: Any seed phrase shown on video or generated on an
+            online device is compromised&mdash;never store personal savings on a filmed
+            seed.</strong
+          >
+        </p>
+
+        <h3 class="label">Seed phrase</h3>
+        <p class="notice" id="simulated-notice" data-testid="simulated-notice" hidden></p>
+        <div class="actions actions--tight">
+          <button
+            type="button"
+            class="btn"
+            id="reveal-button"
+            aria-pressed="false"
+            data-testid="reveal-button"
+          >
+            Reveal
+          </button>
+          <button type="button" class="btn" id="copy-seed-button" data-testid="copy-seed-button">
+            Copy
+          </button>
+          <span
+            class="copied"
+            id="copy-seed-status"
+            data-testid="copy-seed-status"
+            role="status"
+          ></span>
+        </div>
+        <ol class="seed is-blurred" id="seed-grid" data-testid="seed-grid" aria-hidden="true"></ol>
+
+        <h3 class="label">First address <span class="path">m/84'/0'/0'/0/0</span></h3>
+        <p class="address" id="address-text" data-testid="address-text"></p>
+        <div class="actions actions--tight">
+          <button
+            type="button"
+            class="btn"
+            id="copy-address-button"
+            data-testid="copy-address-button"
+          >
+            Copy
+          </button>
+          <span
+            class="copied"
+            id="copy-address-status"
+            data-testid="copy-address-status"
+            role="status"
+          ></span>
+        </div>
+        <div data-slot="result.qr" data-testid="qr-slot"></div>
+        <div data-slot="result.audit" data-testid="audit-slot"></div>
+        <div data-slot="result.actions"></div>
+        <div class="actions" data-thin="result-actions" data-thin-slot="result.actions">
+          <button
+            type="button"
+            class="btn btn--primary"
+            id="start-over-result-button"
+            data-testid="start-over-result-button"
+          >
+            Start over
+          </button>
+        </div>
+      </section>
+
+      <section
+        id="error"
+        class="card"
+        aria-labelledby="error-heading"
+        data-testid="error-section"
+        hidden
+      >
+        <h2 id="error-heading" class="card__title" tabindex="-1">Something went wrong</h2>
+        <p class="msg msg--error" role="alert" data-testid="error-message">
+          <span class="msg__icon" aria-hidden="true">!</span>
+          <span id="error-text"></span>
+        </p>
+        <div class="actions">
+          <button
+            type="button"
+            class="btn btn--primary"
+            id="start-over-error-button"
+            data-testid="start-over-error-button"
+          >
+            Start over
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-links">
+        <a
+          class="link"
+          href="https://github.com/Stack-BAGG/bagg-gunshot-entropy"
+          rel="noopener noreferrer"
+          data-testid="footer-repo-link"
+          >Repository</a
+        >
+        <a
+          class="link"
+          href="https://github.com/Stack-BAGG/bagg-gunshot-entropy/releases"
+          rel="noopener noreferrer"
+          data-testid="footer-offline-link"
+          >Offline file</a
+        >
+      </p>
+      <p class="footer-line">
+        Offline build sha256:
+        <span id="release-checksum" data-testid="release-checksum">not set</span>
+      </p>
+      <p class="footer-line" data-testid="footer-network-note">0 network requests</p>
+    </footer>
+  </body>
+</html>

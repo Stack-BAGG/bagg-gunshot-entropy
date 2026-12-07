@@ -1,0 +1,3 @@
+export function leak(data) {
+  return navigator.sendBeacon('/beacon', data);
+}
