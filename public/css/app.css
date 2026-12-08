@@ -397,6 +397,17 @@ body {
   border-radius: var(--radius);
 }
 
+/* 12 words on a phone: three columns of 22 px words (about 140 px a cell) overflow a 390 px screen, so
+   below 600 px the 12-word list takes the 24-word budget: two columns at 18 px, six rows. */
+@media (max-width: 599px) {
+  .seed {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 8px;
+    padding: 8px;
+    font-size: 18px;
+  }
+}
+
 /* 24 words (U5): two columns of twelve on a phone, four of six from 600 px. A cell is a two-digit
    index plus the longest word, about 110 px at 18 px; a 320 px grid is about 236 px wide. */
 .seed--24 {
@@ -550,6 +561,10 @@ body {
   color: var(--text);
   border: 2px solid var(--alert);
   border-radius: var(--radius);
+}
+
+.mic-chip[hidden] {
+  display: none;
 }
 
 .mic-chip__icon {
